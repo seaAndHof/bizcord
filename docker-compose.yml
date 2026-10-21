@@ -21,3 +21,12 @@ services:
       - "8000:8080"
     environment:
       RABBITMQ_HOST: rabbitmq
+
+  api-gateway:
+    build: apps/api-gateway
+    depends_on:
+      - messaging-microservice
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
