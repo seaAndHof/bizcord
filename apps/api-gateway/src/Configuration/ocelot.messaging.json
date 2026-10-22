@@ -15,7 +15,8 @@
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [{ "Host": "messaging-microservice", "Port": 8080 }],
       "AuthenticationOptions": { "AuthenticationProviderKeys": ["Bearer"] },
-      "RouteClaimsRequirement": { "role": "member" }
+      "RouteClaimsRequirement": { "role": "member" },
+      "AddHeadersToRequest": { "X-UserId": "Claims[sub] > value" }
     },
     {
       "UpstreamPathTemplate": "/messages/{id}",
