@@ -2,17 +2,37 @@
   "Routes": [
     {
       "UpstreamPathTemplate": "/messages",
-      "UpstreamHttpMethod": ["GET", "POST"],
+      "UpstreamHttpMethod": ["GET"],
       "DownstreamPathTemplate": "/api/messages",
       "DownstreamScheme": "http",
-      "DownstreamHostAndPorts": [{ "Host": "messaging-microservice", "Port": 8080 }]
+      "DownstreamHostAndPorts": [{ "Host": "messaging-microservice", "Port": 8080 }],
+      "AuthenticationOptions": { "AuthenticationProviderKeys": ["Bearer"] }
+    },
+    {
+      "UpstreamPathTemplate": "/messages",
+      "UpstreamHttpMethod": ["POST"],
+      "DownstreamPathTemplate": "/api/messages",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "messaging-microservice", "Port": 8080 }],
+      "AuthenticationOptions": { "AuthenticationProviderKeys": ["Bearer"] },
+      "RouteClaimsRequirement": { "role": "member" }
     },
     {
       "UpstreamPathTemplate": "/messages/{id}",
-      "UpstreamHttpMethod": ["GET", "PUT", "DELETE"],
+      "UpstreamHttpMethod": ["GET", "DELETE"],
       "DownstreamPathTemplate": "/api/messages/{id}",
       "DownstreamScheme": "http",
-      "DownstreamHostAndPorts": [{ "Host": "messaging-microservice", "Port": 8080 }]
+      "DownstreamHostAndPorts": [{ "Host": "messaging-microservice", "Port": 8080 }],
+      "AuthenticationOptions": { "AuthenticationProviderKeys": ["Bearer"] }
+    },
+    {
+      "UpstreamPathTemplate": "/messages/{id}",
+      "UpstreamHttpMethod": ["PUT"],
+      "DownstreamPathTemplate": "/api/messages/{id}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "messaging-microservice", "Port": 8080 }],
+      "AuthenticationOptions": { "AuthenticationProviderKeys": ["Bearer"] },
+      "RouteClaimsRequirement": { "role": "member" }
     }
   ]
 }
