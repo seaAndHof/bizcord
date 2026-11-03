@@ -1,5 +1,6 @@
 using MessagingService.Application;
 using MessagingService.Domain;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Contracts.Models;
 
@@ -49,6 +50,7 @@ public class MessagesController(MessageService messages) : ControllerBase
         }
     }
 
+    [Authorize(Roles = "internal-service")]
     [HttpDelete("{id:guid}")]
     public IActionResult Delete(Guid id) =>
         messages.Delete(id) ? NoContent() : NotFound();
