@@ -21,6 +21,7 @@ services:
       - "8000:8080"
     environment:
       RABBITMQ_HOST: rabbitmq
+      Jwt__SigningKey: local-classroom-demo-key-only-change-before-any-real-deployment-2026
 
   api-gateway:
     build: apps/api-gateway

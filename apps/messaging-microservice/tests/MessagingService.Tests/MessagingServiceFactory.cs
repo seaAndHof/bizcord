@@ -19,6 +19,7 @@ public class MessagingServiceFactory : WebApplicationFactory<Program>, IAsyncLif
     {
         await _rabbitMq.StartAsync();
         Environment.SetEnvironmentVariable("RABBITMQ_HOST", $"{_rabbitMq.Hostname}:{_rabbitMq.GetMappedPublicPort(5672)}");
+        Environment.SetEnvironmentVariable("Jwt__SigningKey", "test-only-signing-key-at-least-32-bytes-long");
     }
 
     async Task IAsyncLifetime.DisposeAsync()
