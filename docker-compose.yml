@@ -14,14 +14,18 @@ services:
     build:
       context: .
       dockerfile: apps/messaging-microservice/Dockerfile
+    init: true # without it, a failed startup can hang instead of exiting
     depends_on:
       rabbitmq:
         condition: service_healthy
+      vault:
+        condition: service_started
     ports:
       - "8000:8080"
     environment:
       RABBITMQ_HOST: rabbitmq
-      Jwt__SigningKey: local-classroom-demo-key-only-change-before-any-real-deployment-2026
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN: ${VAULT_TOKEN:-} # set in your shell, never commit it
 
   api-gateway:
     build: apps/api-gateway
@@ -31,3 +35,17 @@ services:
       - "127.0.0.1:8080:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+
+  vault:
+    image: hashicorp/vault:1.21.0
+    command: server
+    ports:
+      - "127.0.0.1:8200:8200"
+    volumes:
+      - ./vault/config.hcl:/vault/config/config.hcl:ro
+      - vault-data:/vault/file
+    environment:
+      VAULT_ADDR: http://127.0.0.1:8200
+
+volumes:
+  vault-data:

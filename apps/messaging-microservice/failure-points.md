@@ -4,3 +4,4 @@
 - Publishing to RabbitMQ had no timeout and no retry. Fixed in `EasyNetQMessageClient`.
 - Messages are only kept in memory, so a restart loses them.
 - If the messaging service is down, the gateway answers 502. Nothing takes over.
+- If Vault is sealed or down, or the token has expired (1 hour), the service doesn't start. That is on purpose: better down than running without authentication.

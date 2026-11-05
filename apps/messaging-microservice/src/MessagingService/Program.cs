@@ -1,4 +1,6 @@
+using System.Net.Http.Json;
 using System.Text;
+using System.Text.Json;
 using MessageClient;
 using MessagingService.Application;
 using MessagingService.Infrastructure;
@@ -6,6 +8,16 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// In docker-compose the signing key comes from Vault. Tests set Jwt:SigningKey instead.
+if (builder.Configuration["VAULT_ADDR"] is { } vaultAddress)
+{
+    using var vault = new HttpClient { BaseAddress = new Uri(vaultAddress) };
+    vault.DefaultRequestHeaders.Add("X-Vault-Token", builder.Configuration["VAULT_TOKEN"]);
+    var secret = await vault.GetFromJsonAsync<JsonElement>("v1/secret/data/messaging");
+    builder.Configuration["Jwt:SigningKey"] =
+        secret.GetProperty("data").GetProperty("data").GetProperty("JwtSigningKey").GetString();
+}
 
 var signingKey = builder.Configuration["Jwt:SigningKey"]
     ?? throw new InvalidOperationException("Jwt:SigningKey is missing.");
