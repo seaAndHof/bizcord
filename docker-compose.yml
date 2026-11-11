@@ -27,6 +27,16 @@ services:
       VAULT_ADDR: http://vault:8200
       VAULT_TOKEN: ${VAULT_TOKEN:-} # set in your shell, never commit it
 
+  quota-microservice:
+    build:
+      context: .
+      dockerfile: apps/quota-microservice/Dockerfile
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_HOST: rabbitmq
+
   api-gateway:
     build: apps/api-gateway
     depends_on:
