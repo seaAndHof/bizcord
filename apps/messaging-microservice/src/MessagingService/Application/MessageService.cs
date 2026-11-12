@@ -12,25 +12,29 @@ public class MessageService(IMessageRepository repository, IMessageClient messag
         var message = Message.Create(channelId, authorId, content);
         repository.Save(message);
 
-        await messageClient.PublishAsync(new MessagePostedEvent
+        await PublishPostedAsync(message);
+
+        return message;
+    }
+
+    public Task PublishPostedAsync(Message message, CancellationToken cancellationToken = default) =>
+        messageClient.PublishAsync(new MessagePostedEvent
         {
             MessageId = message.Id,
             ChannelId = message.ChannelId,
             AuthorId = message.AuthorId,
             Content = message.Content.Value,
             PostedAt = message.PostedAt
-        });
+        }, cancellationToken);
 
-        return message;
-    }
+    public Message? Get(Guid id) => repository.Get(id) is { IsPending: false } message ? message : null;
 
-    public Message? Get(Guid id) => repository.Get(id);
-
-    public IReadOnlyList<Message> List(Guid? channelId) => repository.List(channelId);
+    public IReadOnlyList<Message> List(Guid? channelId) =>
+        repository.List(channelId).Where(m => !m.IsPending).ToList();
 
     public Message? Edit(Guid id, string content)
     {
-        var message = repository.Get(id);
+        var message = Get(id);
         if (message is null)
             return null;
 
@@ -39,5 +43,5 @@ public class MessageService(IMessageRepository repository, IMessageClient messag
         return message;
     }
 
-    public bool Delete(Guid id) => repository.Delete(id);
+    public bool Delete(Guid id) => Get(id) is not null && repository.Delete(id);
 }
