@@ -6,7 +6,7 @@ using Shared.Contracts.Models;
 
 namespace MessagingService.Api;
 
-public record CreateMessageRequest(Guid ChannelId, Guid AuthorId, string Content);
+public record CreateMessageRequest(Guid ChannelId, Guid AuthorId, string Content, long AttachmentBytes = 0);
 
 public record EditMessageRequest(string Content);
 
@@ -16,11 +16,19 @@ public class MessagesController(MessageService messages) : ControllerBase
 {
     [HttpPost]
     public async Task<IActionResult> Post(CreateMessageRequest request,
-        [FromHeader(Name = "X-UserId")] Guid? userId) // set by the gateway from the token
+        [FromHeader(Name = "X-UserId")] Guid? userId, // set by the gateway from the token
+        [FromServices] AttachmentSaga saga)
     {
+        var authorId = userId ?? request.AuthorId;
         try
         {
-            var message = await messages.PostAsync(request.ChannelId, userId ?? request.AuthorId, request.Content);
+            if (request.AttachmentBytes > 0)
+            {
+                await saga.StartAsync(request.ChannelId, authorId, request.Content, request.AttachmentBytes);
+                return Accepted(); // the message shows up once the quota is reserved
+            }
+
+            var message = await messages.PostAsync(request.ChannelId, authorId, request.Content);
             return CreatedAtAction(nameof(Get), new { id = message.Id }, ToDto(message));
         }
         catch (DomainException e)

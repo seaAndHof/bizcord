@@ -6,6 +6,7 @@ using MessagingService.Application;
 using MessagingService.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Shared.Contracts.Saga;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,9 +39,16 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 builder.Services.AddControllers();
 builder.Services.AddMessageClient($"host={builder.Configuration["RABBITMQ_HOST"] ?? "localhost"}");
 builder.Services.AddSingleton<IMessageRepository, InMemoryMessageRepository>();
-builder.Services.AddScoped<MessageService>();
+builder.Services.AddSingleton<MessageService>();
+builder.Services.AddSingleton<AttachmentSaga>();
 
 var app = builder.Build();
+
+// The quota service's replies drive the attachment saga.
+var bus = app.Services.GetRequiredService<IMessageClient>();
+var saga = app.Services.GetRequiredService<AttachmentSaga>();
+await bus.SubscribeAsync<QuotaReserved>("messaging", saga.Handle);
+await bus.SubscribeAsync<QuotaRejected>("messaging", saga.Handle);
 
 app.UseAuthentication();
 app.UseAuthorization();
