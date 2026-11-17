@@ -9,6 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 using Shared.Contracts.Saga;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Logging.AddJsonConsole(); // one line per log entry, easier to ship
 
 // In docker-compose the signing key comes from Vault. Tests set Jwt:SigningKey instead.
 if (builder.Configuration["VAULT_ADDR"] is { } vaultAddress)
