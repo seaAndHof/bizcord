@@ -43,6 +43,14 @@
       "DownstreamHostAndPorts": [{ "Host": "messaging-microservice", "Port": 8080 }],
       "AuthenticationOptions": { "AuthenticationProviderKeys": ["Bearer"] },
       "RouteClaimsRequirement": { "role": "internal-service" }
+    },
+    {
+      "UpstreamPathTemplate": "/graphql",
+      "UpstreamHttpMethod": ["POST"],
+      "DownstreamPathTemplate": "/graphql",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "messaging-microservice", "Port": 8080 }],
+      "AuthenticationOptions": { "AuthenticationProviderKeys": ["Bearer"] }
     }
   ]
 }

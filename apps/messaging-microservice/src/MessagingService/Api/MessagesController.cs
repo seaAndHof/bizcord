@@ -63,6 +63,6 @@ public class MessagesController(MessageService messages) : ControllerBase
     public IActionResult Delete(Guid id) =>
         messages.Delete(id) ? NoContent() : NotFound();
 
-    private static MessageDto ToDto(Message message) =>
+    internal static MessageDto ToDto(Message message) =>
         new(message.Id, message.ChannelId, message.AuthorId, message.Content.Value, message.PostedAt);
 }

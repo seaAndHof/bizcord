@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using MessageClient;
+using MessagingService.Api;
 using MessagingService.Application;
 using MessagingService.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -38,6 +39,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 });
 
 builder.Services.AddControllers();
+builder.Services.AddGraphQLServer().AddQueryType<MessageQueries>();
 builder.Services.AddMessageClient($"host={builder.Configuration["RABBITMQ_HOST"] ?? "localhost"}");
 builder.Services.AddSingleton<IMessageRepository, InMemoryMessageRepository>();
 builder.Services.AddSingleton<MessageService>();
@@ -54,5 +56,6 @@ await bus.SubscribeAsync<QuotaRejected>("messaging", saga.Handle);
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapGraphQL();
 
 app.Run();
