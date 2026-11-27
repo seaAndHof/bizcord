@@ -4,41 +4,25 @@ Stores the messages people post in Bizcord channels, and publishes `MessagePoste
 
 ## API
 
-| Method | Route | Success | Errors |
-|---|---|---|---|
-| POST | `/api/messages` | 201 with the message | 400 if channel, author or content is missing or invalid |
-| GET | `/api/messages/{id}` | 200 with the message | 404 |
-| GET | `/api/messages?channelId={id}` | 200 with a list (all messages without `channelId`) | |
-| PUT | `/api/messages/{id}` | 200 with the edited message | 400 if the content is invalid, 404 |
-| DELETE | `/api/messages/{id}` | 204 | 404 |
-
-Request bodies:
-- POST: `channelId`, `authorId`, `content`
-- PUT: `content`
+| Method | Route | What it does |
+|---|---|---|
+| POST | `/api/messages` | Post a message: `channelId`, `authorId`, `content`. With `attachmentBytes` it answers 202 and goes through the [saga](../../docs/saga.md) |
+| GET | `/api/messages/{id}` | Get a message |
+| GET | `/api/messages?channelId={id}` | List messages |
+| PUT | `/api/messages/{id}` | Edit a message: `content` |
+| DELETE | `/api/messages/{id}` | Delete a message. Only for other services (`internal-service` token) |
+| POST | `/graphql` | Query `messages(channelId)` |
 
 Content can't be empty or longer than 2,000 characters.
 
-## Events
-
-| Publishes | When |
-|---|---|
-| `MessagePostedEvent` | After a message has been posted and saved |
-
 ## Configuration
 
-| Variable | Meaning | Default |
-|---|---|---|
-| `RABBITMQ_HOST` | Where RabbitMQ runs | `localhost` |
+| Variable | Meaning |
+|---|---|
+| `RABBITMQ_HOST` | Where RabbitMQ runs, `localhost` by default |
+| `VAULT_ADDR`, `VAULT_TOKEN` | Read the token signing key from Vault |
+| `Jwt__SigningKey` | The signing key when Vault isn't used |
 
 ## Code
 
-- `Api`: the controller and its request types
-- `Application`: `MessageService`, the business logic
-- `Domain`: `Message` (entity), `MessageContent` (value object), `DomainException`
-- `Infrastructure`: the in-memory repository
-- `tests`:
-  - unit tests for the domain;
-  - a contract test that checks every field of the published event;
-  - an integration test that posts a message and reads it back.
-
-  The last two run against a real RabbitMQ in Testcontainers.
+`Api` has the REST controller and GraphQL query, `Application` the business logic and saga, `Domain` the message, and `Infrastructure` the in-memory storage.
